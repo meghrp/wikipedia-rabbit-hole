@@ -48,13 +48,15 @@ router.get('/validate', async (req, res) => {
 /**
  * Find paths between two articles
  * POST /api/paths
- * Body: { start, end, maxDepth?, maxPaths? }
+ * Body: { start, end, maxHops?, maxPaths? }
  */
 router.post('/paths', async (req, res) => {
   console.log('\n📨 Received path request:', req.body);
   
   try {
-    const { start, end, maxDepth = 6, maxPaths = 5 } = req.body;
+    // Support both maxHops and legacy maxDepth parameter names
+    const { start, end, maxHops, maxDepth, maxPaths = 5 } = req.body;
+    const hops = maxHops ?? maxDepth ?? 6; // Default to 6 hops
     
     if (!start || !end) {
       console.log('❌ Missing start or end');
@@ -84,7 +86,7 @@ router.post('/paths', async (req, res) => {
       start, 
       end, 
       parseInt(maxPaths), 
-      parseInt(maxDepth)
+      parseInt(hops)
     );
     
     console.log('📤 Sending response');
